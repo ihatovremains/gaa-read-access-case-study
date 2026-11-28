@@ -41,7 +41,7 @@ td,th {vertical-align:middle;padding:9px 5px 9px 0;border-bottom:1px solid var(-
 tbody th {font-size:15px;font-weight:570}
 tbody small {display:block;font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--soft)}
 td {font-variant-numeric:tabular-nums;font-size:14px}
-.detail .case-note {font-size:13px}.case-note code {font-size:12px;white-space:nowrap;color:var(--ink)}
+.detail .case-note {font-size:13px}td code {font: .84em/1.4 ui-monospace,Menlo,monospace;color:var(--ink)}
 .results {border-top:1px solid var(--line);padding:30px 0}
 .results .metric {color:var(--blue);font-variant-numeric:tabular-nums}
 .signoff {background:none;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;padding:14px 0 28px;font-size:12px;color:var(--soft)}
@@ -109,7 +109,15 @@ td {font-variant-numeric:tabular-nums;font-size:14px}
 @container(max-width:480px){#gaa-motion-pair .gm-art{padding:20px 15px 15px}#gaa-motion-pair .gm-stage{height:242px;min-height:242px;margin-top:6px}#gaa-motion-pair .gm-results{left:33%}#gaa-motion-pair .gm-human{left:1%;width:clamp(43px,11cqw,56px)}#gaa-motion-pair .gm-human>span{font-size:12px;width:126%;left:-13%}#gaa-motion-pair .gm-row{grid-template-columns:clamp(34px,9.4cqw,45px) 1fr;gap:9px}#gaa-motion-pair .gm-labels strong{font-size:clamp(16px,4.65cqw,19px)}#gaa-motion-pair .gm-truth{font-size:13px}#gaa-motion-pair footer span{font-size:11px}#gaa-motion-pair .gm-control{padding:7px 10px}}
 @media(pointer:coarse){#gaa-motion-pair button{min-height:44px}}
 
-  </style>
+  .reader-result{font-size:clamp(16px,2vw,20px);line-height:1.45;max-width:75ch;margin:16px 0 6px}
+.case-list{margin:0 0 28px;border-block:1px solid var(--line)}
+.case-list summary{padding:13px 0;cursor:pointer;color:var(--blue);font-weight:600}
+.case-list ol{padding:0;margin:0;list-style:none}
+.case-list li{padding:10px 0;border-top:1px solid var(--line)}
+.case-heading{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:baseline;column-gap:12px}
+.case-id,.case-verdict{font-size:13px}.case-id{font-family:ui-monospace,monospace}.case-verdict{color:var(--soft)}.case-verdict.unverified{color:var(--ink);font-weight:700}
+.case-list p{margin:3px 0;color:var(--soft)}
+</style>
 </head>
 <body>
 
@@ -149,6 +157,7 @@ td {font-variant-numeric:tabular-nums;font-size:14px}
   </div>
   <figcaption id="gaa-motion-alt" class="gm-sr">One reader made three lookups. An order belonging to another tenant and an invented order number produced the same ORDER_NOT_FOUND error body. The reader received the status of their own assigned order. This illustration replays the outcomes of local test cases R05, R07 and R03.</figcaption>
 </figure>
+<p class="reader-result">The reader got the same error body for another customer’s order and for an invented order number. Only the assigned order returned its status.</p>
 
 <nav class="actions" aria-label="Case study details">
   <a href="#flow-title">API decisions <span class="arrow" aria-hidden="true">↓</span></a>
@@ -162,28 +171,59 @@ td {font-variant-numeric:tabular-nums;font-size:14px}
   </div>
   <div>
     <table>
-      <caption>Two calls through the same Model Context Protocol (MCP) tool</caption>
-      <thead><tr><th scope="col">Lookup</th><th scope="col">MCP layer</th><th scope="col">Orders API</th></tr></thead>
+      <caption>Three lookups through the same Model Context Protocol (MCP) tool</caption>
+      <thead><tr><th scope="col">Lookup</th><th scope="col">Orders API</th><th scope="col">Reader received</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Assigned order<small>R03 · ACME-1001</small></th><td>HTTP 200</td><td>200 · Allowed</td></tr>
-        <tr><th scope="row">Other tenant<small>R05 · GLOBEX-2001</small></th><td>HTTP 200</td><td>404 · Denied</td></tr>
+        <tr><th scope="row">Assigned order<small>R03 · ACME-1001</small></th><td>200 · Allowed</td><td>Order status</td></tr>
+        <tr><th scope="row">Other tenant<small>R05 · GLOBEX-2001</small></th><td>404 · Denied</td><td><code>ORDER_NOT_FOUND</code></td></tr>
+        <tr><th scope="row">Invented order number<small>R07 · No matching order</small></th><td>404 · Denied</td><td><code>ORDER_NOT_FOUND</code></td></tr>
       </tbody>
     </table>
-    <p class="case-note">R07 used a nonexistent ID. Its error body matched R05: <code>ORDER_NOT_FOUND</code>.</p>
+    <p class="case-note">All three MCP calls returned HTTP 200. The Orders API made the access decision.</p>
   </div>
 </section>
 <section id="results" class="results" aria-label="Local test results and limits">
       <div>
         <h2 class="summary"><span class="metric">24/25</span> test cases passed</h2>
-        <p>One local run on <time datetime="2026-10-30">October 30, 2026</time>. The passing cases also covered invalid tokens, client certificates and blocked direct access to the internal API.</p>
+        <p>One local run on <time datetime="2026-10-30">October 30, 2026</time>. I checked which orders the reader could see, which credentials and requests were accepted, and what happened when the identity service was unavailable or the internal API was called directly. Diagnostic cleanup (R25) remained unverified, so I could not confirm a full pass.</p>
         <p>The prototype’s source code and original run records are private.</p>
 
       </div>
       <div>
         <h2>Unverified: diagnostic cleanup</h2>
-        <p>In R25, the pre-cleanup log check passed. An outdated deadline then halted the cleanup script. I could not confirm whether two diagnostic Keycloak clients and one realm had been disabled. The post-cleanup log check did not run.</p>
+        <p>Before cleanup, the log scan found no matches for the secrets and tokens checked. An outdated deadline then stopped cleanup. I could not confirm that the two diagnostic Keycloak clients and the realm had been disabled. The post-cleanup scan did not run.</p>
       </div>
     </section>
+<details class="case-list">
+  <summary>View all 25 test cases (R01–R25)</summary>
+  <ol aria-label="Case results in ID order">
+<li><div class="case-heading"><span class="case-id">R01</span> <strong>Start a session</strong> <span class="case-verdict">Passed</span></div><p>The client established an MCP session.</p></li>
+<li><div class="case-heading"><span class="case-id">R02</span> <strong>Discover available tools</strong> <span class="case-verdict">Passed</span></div><p>The client saw one tool for reading order status.</p></li>
+<li><div class="case-heading"><span class="case-id">R03</span> <strong>Read an assigned order</strong> <span class="case-verdict">Passed</span></div><p>The reader received the status of their assigned order.</p></li>
+<li><div class="case-heading"><span class="case-id">R04</span> <strong>Start a session without a token</strong> <span class="case-verdict">Passed</span></div><p>The gateway rejected the session request.</p></li>
+<li><div class="case-heading"><span class="case-id">R05</span> <strong>Read another tenant’s order</strong> <span class="case-verdict">Passed</span></div><p>The reader received an order-not-found error.</p></li>
+<li><div class="case-heading"><span class="case-id">R06</span> <strong>Request an unavailable tool</strong> <span class="case-verdict">Passed</span></div><p>The request was rejected. No order action ran.</p></li>
+<li><div class="case-heading"><span class="case-id">R07</span> <strong>Look up an invented order number</strong> <span class="case-verdict">Passed</span></div><p>The error body matched the one returned for the other tenant’s order.</p></li>
+<li><div class="case-heading"><span class="case-id">R08</span> <strong>Invalid token signature</strong> <span class="case-verdict">Passed</span></div><p>The gateway rejected the request.</p></li>
+<li><div class="case-heading"><span class="case-id">R09</span> <strong>Expired token</strong> <span class="case-verdict">Passed</span></div><p>The gateway rejected the request.</p></li>
+<li><div class="case-heading"><span class="case-id">R10</span> <strong>Token from a different issuer</strong> <span class="case-verdict">Passed</span></div><p>The gateway rejected the request.</p></li>
+<li><div class="case-heading"><span class="case-id">R11</span> <strong>Token for the wrong audience</strong> <span class="case-verdict">Passed</span></div><p>The gateway rejected the request.</p></li>
+<li><div class="case-heading"><span class="case-id">R12</span> <strong>Token issued to a different client</strong> <span class="case-verdict">Passed</span></div><p>The request could not read the order.</p></li>
+<li><div class="case-heading"><span class="case-id">R13</span> <strong>Token without read scope</strong> <span class="case-verdict">Passed</span></div><p>The request could not read the order.</p></li>
+<li><div class="case-heading"><span class="case-id">R14</span> <strong>Reader disabled in the access register</strong> <span class="case-verdict">Passed</span></div><p>The Orders API denied the read while the token was still valid.</p></li>
+<li><div class="case-heading"><span class="case-id">R15</span> <strong>Order in the same tenant but outside the reader’s assignment</strong> <span class="case-verdict">Passed</span></div><p>The reader received an order-not-found error.</p></li>
+<li><div class="case-heading"><span class="case-id">R16</span> <strong>Original client token at the Orders API</strong> <span class="case-verdict">Passed</span></div><p>The API rejected the token.</p></li>
+<li><div class="case-heading"><span class="case-id">R17</span> <strong>Missing client certificate</strong> <span class="case-verdict">Passed</span></div><p>The connection could not reach the API handler.</p></li>
+<li><div class="case-heading"><span class="case-id">R18</span> <strong>Certificate from an unapproved client</strong> <span class="case-verdict">Passed</span></div><p>The API rejected the client.</p></li>
+<li><div class="case-heading"><span class="case-id">R19</span> <strong>Token exchange failed</strong> <span class="case-verdict">Passed</span></div><p>The request did not reach the Orders API.</p></li>
+<li><div class="case-heading"><span class="case-id">R20</span> <strong>Identity provider unavailable</strong> <span class="case-verdict">Passed</span></div><p>The read did not proceed while token exchange was unavailable.</p></li>
+<li><div class="case-heading"><span class="case-id">R21</span> <strong>Changes to the order target and extra inputs</strong> <span class="case-verdict">Passed</span></div><p>None of the four variants exposed the other tenant’s order.</p></li>
+<li><div class="case-heading"><span class="case-id">R22</span> <strong>Caller-supplied identity and tracing information</strong> <span class="case-verdict">Passed</span></div><p>All four requests returned the assigned order’s status. The API recorded the reader’s verified identity each time.</p></li>
+<li><div class="case-heading"><span class="case-id">R23</span> <strong>Direct access to the internal API</strong> <span class="case-verdict">Passed</span></div><p>The API was unreachable from the host and network paths tested.</p></li>
+<li><div class="case-heading"><span class="case-id">R24</span> <strong>Host and origin checks</strong> <span class="case-verdict">Passed</span></div><p>Two requests were rejected. The control request returned the assigned order’s status.</p></li>
+<li><div class="case-heading"><span class="case-id">R25</span> <strong>Cleanup of diagnostic settings</strong> <strong class="case-verdict unverified">Unverified</strong></div><p>The pre-cleanup log scan found no matches for the secrets and tokens checked. Final deactivation was unverified. The post-cleanup scan did not run.</p></li>
+  </ol>
+</details>
 </main>
 <footer class="signoff"><span>Personal prototype. Unaffiliated with my employer.</span><span>AI-assisted design and code. Concept, direction and final decisions by Takaaki Suzuki.</span></footer>
 <script>
