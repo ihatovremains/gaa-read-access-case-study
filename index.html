@@ -157,7 +157,7 @@ td {font-variant-numeric:tabular-nums;font-size:14px}
   </div>
   <figcaption id="gaa-motion-alt" class="gm-sr">One reader made three lookups. An order belonging to another tenant and an invented order number produced the same ORDER_NOT_FOUND error body. The reader received the status of their own assigned order. This illustration replays the outcomes of local test cases R05, R07 and R03.</figcaption>
 </figure>
-<p class="reader-result">The reader got the same error body for another customer’s order and for an invented order number. Only the assigned order returned its status.</p>
+<p class="reader-result">A refusal that looks different from “no such order” still reveals that the order exists. So I also looked up a made-up number, one I knew did not exist. In this test, the two error bodies matched.</p>
 
 <nav class="actions" aria-label="Case study details">
   <a href="#flow-title">API decisions <span class="arrow" aria-hidden="true">↓</span></a>
